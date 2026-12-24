@@ -5,10 +5,10 @@ import { Rating } from "react-simple-star-rating";
 
 const ProductCard = ({ item }) => {
   return (
-    <Link href={"/products/1"}>
+    <Link href={`/products/${item?._id}`}>
       <div>
-        <img className="w-full" src={item.imageUrl} alt="" />
-        <h2>{item.name}</h2>
+        <img className="w-full h-[250px] object-cover" src={item.imageUrls[0]}  alt="" />
+        <h2>{item.productName}</h2>
         <div className="flex mt-2 items-end">
           <Rating
             readonly
@@ -20,7 +20,7 @@ const ProductCard = ({ item }) => {
         </div>
         <div className="flex items-start">
           <h3 className="font-semibold text-xl lg:text-2xl mt-2">
-            ${item.price}{" "}
+            ${item.discountPrice}{" "}
             {item?.originalPrice && (
               <span className="text-black/60 line-through">
                 ${item.originalPrice}

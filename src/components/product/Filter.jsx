@@ -25,17 +25,7 @@ const Filter = () => {
     { name: "Gym", value: "gym" },
   ];
 
-  const sizes = [
-    "XX-Small",
-    "X-Small",
-    "Small",
-    "Medium",
-    "Large",
-    "X-Large",
-    "XX-Large",
-    "3X-Large",
-    "4X-Large",
-  ];
+  const sizes = ["Small", "Medium", "Large", "X-Large"];
 
   const updateSlider = (value) => {
     console.log(value);
@@ -92,7 +82,7 @@ const Filter = () => {
         </div>
 
         <div
-          className={` ${openSize ? "h-[300px]" : "h-0"} duration-300 overflow-hidden flex   flex-wrap mt-4 gap-4`}
+          className={` ${openSize ? "h-[100px]" : "h-0"} duration-300 overflow-hidden flex   flex-wrap mt-4 gap-4`}
         >
           {sizes.map((item) => (
             <div className="p-3 px-5 h-fit inline bg-base-300 rounded-full">

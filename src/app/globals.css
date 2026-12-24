@@ -55,3 +55,7 @@ svg {
   position: relative;
   z-index: 9999 !important;
 }
+
+.msl-vars {
+  --input-width: 100% !important;
+}

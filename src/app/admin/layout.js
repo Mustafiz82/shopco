@@ -1,5 +1,6 @@
 "use client"
 
+import { CartProvider } from "@/context/cartContext";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React from "react";
@@ -12,10 +13,10 @@ import {
   RiTeamFill,
 } from "react-icons/ri";
 
-const AdminLayout =  ({ children }) => {
- 
-    const path = usePathname()
-    console.log(path);
+const AdminLayout = ({ children }) => {
+
+  const path = usePathname()
+  console.log(path);
 
   const routes = [
     {
@@ -31,6 +32,11 @@ const AdminLayout =  ({ children }) => {
     {
       name: "Add Product",
       path: "/admin/products/add",
+      icon: <RiAddBoxFill />,
+    },
+    {
+      name: "Manage Category",
+      path: "/admin/category",
       icon: <RiAddBoxFill />,
     },
     {
@@ -50,31 +56,35 @@ const AdminLayout =  ({ children }) => {
     },
   ];
 
- 
+
 
   return (
-    <div>
-      <div className="drawer drawer-open">
-        <input id="my-drawer-1" type="checkbox" className="drawer-toggle" />
-        <div className="drawer-content">{children}</div>
-        <div className="drawer-side text-white bg-black">
-          <label
-            htmlFor="my-drawer-1"
-            aria-label="close sidebar"
-            className="drawer-overlay"
-          ></label>
-          <ul className="menu !p-0  min-h-full w-60">
-            {routes.map((item) => (
-              <Link href={item.path}>
-                <div className={` ${path == item.path ? "bg-white text-black" : "" }  text-base hover:bg-white/70 hover:text-black/70 p-2`}>
-                  {item.icon} {item.name}
-                </div>
-              </Link>
-            ))}
-          </ul>
+
+
+  
+      <div>
+        <div className="drawer drawer-open">
+          <input id="my-drawer-1" type="checkbox" className="drawer-toggle" />
+          <div className="drawer-content">{children}</div>
+          <div className="drawer-side text-white bg-black">
+            <label
+              htmlFor="my-drawer-1"
+              aria-label="close sidebar"
+              className="drawer-overlay"
+            ></label>
+            <ul className="menu !p-0  min-h-full w-60">
+              {routes.map((item) => (
+                <Link href={item.path}>
+                  <div className={` ${path == item.path ? "bg-white text-black" : ""}  text-base hover:bg-white/70 hover:text-black/70 p-2`}>
+                    {item.icon} {item.name}
+                  </div>
+                </Link>
+              ))}
+            </ul>
+          </div>
         </div>
       </div>
-    </div>
+  
   );
 };
 

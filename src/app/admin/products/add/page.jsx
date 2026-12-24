@@ -1,5 +1,8 @@
 "use client";
+import useFetch from "@/hook/useFetch";
+import axiosPublic from "@/service/axios";
 import axios from "axios";
+import { promise } from "better-auth";
 import dynamic from "next/dynamic";
 import React, { useEffect, useRef, useState } from "react";
 import { FaPlus } from "react-icons/fa6";
@@ -17,6 +20,9 @@ import {
   FiEye,
 } from "react-icons/fi";
 import { IoMdCloseCircle } from "react-icons/io";
+import MultiSelect from "react-multiple-select-dropdown-lite";
+import Swal from "sweetalert2";
+import 'react-multiple-select-dropdown-lite/dist/index.css'
 
 const InitializedMDXEditor = dynamic(
   () => import("@/components/Editor/Editor"),
@@ -31,10 +37,32 @@ const AddProductPage = () => {
   const [originalPrice, setOriginalPrice] = useState(0);
   const [discounttedPrice, setDiscounttedPrice] = useState(0);
   const [discounttedPercent, setDiscounttedPercent] = useState(0);
-
   const [files, setFiles] = useState([])
+  const { data: category } = useFetch("/category")
+  const [loading, setLoading] = useState("Publish Product")
+
+  const [tempColor, setTempColor] = useState("")
+  const [color, setColor] = useState([])
+
+  const [size, setSize] = useState([])
+
+
+
+  console.log(size)
+
+  const sizeOptions = [
+    { label: 'Small', value: 'small' },
+    { label: 'Medium', value: 'medium' },
+    { label: 'Large', value: 'large' },
+    { label: 'Extra large', value: 'extra_large' },
+  ]
 
   const ref = useRef()
+
+
+  const handleChangeSize = (val) => {
+    setSize(val.split(","))
+  }
 
   const handleChangeFile = (e) => {
 
@@ -88,34 +116,58 @@ const AddProductPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // const productData = {
-    //   product_name: e.target.product_name.value,
-    //   short_description: e.target.short_description.value,
-    //   long_description_mdx: ref.current?.getMarkdown(),
-    //   original_price: originalPrice,
-    //   discount_price: discounttedPrice,
-    //   discount: discounttedPercent,
-    //   size: e.target.size.value,
-    //   color: e.target.color.value,
-    //   rating: e.target.rating.value,
-    // };
 
-    // // 3. Console log the collected data object
-    // console.log("Submitted Product Data:", productData);
-    // curl https://api.cloudinary.com/v1_1/demo/image/upload -X POST --data 'file=sample.jpg&upload_preset=unsigned_1'
+    console.log(files)
 
 
+    setLoading("Uploading images...")
     if (files) {
 
+      const imageUrls = await Promise.all(
+        files.map(async (item) => {
+          const formData = new FormData()
+          formData.append("file", item)
+          formData.append("upload_preset", "shopco")
+          const res = await axios.post("https://api.cloudinary.com/v1_1/dcpjqjkht/image/upload", formData)
 
-      const imageUrls =  await files.map(async (item) => {
-        const formData = new FormData()
-        formData.append("file", item)
-        formData.append("upload_preset", "shopco")
-        const res = await axios.post("https://api.cloudinary.com/v1_1/dcpjqjkht/image/upload", formData)
+          return res.data.secure_url
+        })
+      )
 
-        return res.data.secure_url
-      })
+
+
+      const productData = {
+        productName: e.target.product_name.value,
+        shortDescription: e.target.short_description.value,
+        longDescription: ref.current?.getMarkdown(),
+        originalPrice: originalPrice,
+        discountPrice: discounttedPrice,
+        discountRate: discounttedPercent,
+        imageUrls: imageUrls,
+        category: e.target.category.value,
+        size: size,
+        color: color,
+        rating: e.target.rating.value,
+      };
+
+      setLoading("Publishing...")
+      axiosPublic.post("/product", productData)
+        .then(res => {
+          console.log(res)
+          e.target.reset()
+          setOriginalPrice(0)
+          setDiscounttedPrice(0)
+          setDiscounttedPercent(0)
+          setFiles([])
+          ref.current.setMarkdown("")
+          Swal.fire({
+            title: "Success",
+            text: "Product Published Successfully",
+            icon: "success"
+          });
+        })
+        .catch(err => console.log(err))
+        .finally(() => setLoading("Publish Product"))
 
       console.log(imageUrls)
 
@@ -123,7 +175,13 @@ const AddProductPage = () => {
     }
 
 
+
+
   };
+
+  const handleRemoveColor = (idx) => {
+    setColor(color.filter((item, index) => index !== idx))
+  }
 
   return (
     <div className="min-h-screen bg-neutral-50 text-neutral-900 py-8 px-4 sm:px-6 lg:px-8">
@@ -157,7 +215,7 @@ const AddProductPage = () => {
               //   type="submit"
               className="px-5 py-2 text-sm font-medium text-white bg-neutral-950 rounded-lg hover:bg-neutral-800 transition-colors shadow-sm"
             >
-              Publish Product
+              {loading}
             </button>
           </div>
         </div>
@@ -230,6 +288,32 @@ const AddProductPage = () => {
                 editorRef={ref}
               />
             </div>
+
+            <div>
+              <label
+                htmlFor="category"
+                className="block text-sm font-medium text-neutral-700 mb-1.5"
+              >
+                Category
+              </label>
+              <select
+                id="category"
+                name="category"
+                defaultValue=""
+                className="w-full px-3.5 py-2.5 bg-white border border-neutral-300 rounded-lg text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-neutral-900 focus:border-transparent transition cursor-pointer"
+              >
+                <option value="" disabled>
+                  Select a Category
+                </option>
+
+                {
+                  category?.map(item => <option value={item.name}>{item.name}</option>)
+                }
+
+
+              </select>
+            </div>
+
           </div>
 
           {/* Sidebar Column (1/3 width on large screens) */}
@@ -357,20 +441,11 @@ const AddProductPage = () => {
                   >
                     Size
                   </label>
-                  <select
-                    id="size"
-                    name="size"
-                    defaultValue=""
-                    className="w-full px-3.5 py-2.5 bg-white border border-neutral-300 rounded-lg text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-neutral-900 focus:border-transparent transition cursor-pointer"
-                  >
-                    <option value="" disabled>
-                      Select a size
-                    </option>
-                    <option value="small">Small</option>
-                    <option value="medium">Medium</option>
-                    <option value="large">Large</option>
-                    <option value="xlarge">X-Large</option>
-                  </select>
+
+                  <MultiSelect
+                    onChange={handleChangeSize}
+                    options={sizeOptions}
+                  />
                 </div>
 
                 {/* Color Input */}
@@ -379,14 +454,26 @@ const AddProductPage = () => {
                     htmlFor="color"
                     className="block text-sm font-medium text-neutral-700 mb-1.5"
                   >
-                    Primary Color
+                    select Color
                   </label>
+
+                  <div className="flex gap-2">
+                    {
+                      color.map((item, idx) => <div className="relative">
+                        <div style={{ backgroundColor: item }} className={`w-10 h-10 `}></div>
+                        <IoMdCloseCircle onClick={() => handleRemoveColor(idx)} className="text-red-500 absolute top-0 right-0 bg-white rounded-full" />
+                      </div>)
+                    }
+                  </div>
+
                   <div className="flex items-center gap-3 p-2 bg-neutral-50 border border-neutral-300 rounded-lg">
                     <input
                       id="color"
                       name="color"
                       type="color"
                       defaultValue="#000000"
+                      onChange={(e) => setTempColor(e.target.value)}
+                      onBlur={() => setColor([...color, tempColor])}
                       className="w-9 h-9 rounded cursor-pointer border border-neutral-300 bg-transparent p-0"
                     />
                     <span className="text-xs font-mono text-neutral-600">

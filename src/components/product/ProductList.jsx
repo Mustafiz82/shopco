@@ -3,7 +3,7 @@ import ProductCard from "@/shared/ProductCard";
 import React from "react";
 import { IoIosArrowDown, IoMdArrowRoundBack, IoMdArrowRoundForward } from "react-icons/io";
 
-const ProductList = () => {
+const ProductList = ({data}) => {
   return (
     <div className="px-4">
       <div className="flex  justify-between  items-center">
@@ -40,7 +40,7 @@ const ProductList = () => {
         </div>
       </div>
       <div className="grid grid-cols-2 md:grid-cols-3 gap-5 mt-5">
-        {productsData?.map((item) => (
+        {data?.map((item) => (
           <ProductCard item={item} />
         ))}
       </div>

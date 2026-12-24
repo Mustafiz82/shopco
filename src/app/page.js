@@ -9,6 +9,8 @@ import { topSelling } from "@/Data/topSelling";
 import ProductSection from "@/shared/productSection";
 import Image from "next/image";
 
+
+
 export default function Home() {
   return (
     <div>
@@ -16,14 +18,14 @@ export default function Home() {
       <Brands />
       {/* <Arrivals/> */}
 
-     <ProductSection
+     {/* <ProductSection
         title={"New Arrival"}
         productData={newArrivalData}
       />
   <ProductSection
         title={"Top Sellings"}
         productData={topSelling}
-      />
+      /> */}
 
          <DressStyle />
 

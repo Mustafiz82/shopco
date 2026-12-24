@@ -4,6 +4,8 @@ import Nav from "@/shared/Nav";
 import Footer from "@/shared/Footer";
 import UpToDate from "@/components/Home/UpToDate";
 import { headers } from "next/headers";
+import { CartProvider } from "@/context/cartContext";
+import HideComponent from "@/shared/hideComponent";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -42,15 +44,6 @@ export const metadata = {
 
 export default async function RootLayout({ children }) {
 
-  const header = await headers()
-  const currentPath = header.get('referer') || '';
-
-  console.log(currentPath);
-
-
-  const adminRoute = String(currentPath).includes("admin")
-  console.log(adminRoute);
-
 
 
   return (
@@ -59,15 +52,17 @@ export default async function RootLayout({ children }) {
       data-theme="light"
       className={`${geistSans.variable} ${geistMono.variable} ${jakartaSans.variable} ${syne.variable} ${anton.variable} h-full antialiased`}
     >
-     
-      {
-        !adminRoute &&  <Nav />
-      }
-      <body className="min-h-full flex flex-col">{children}</body>
-      {
-        !adminRoute && <> <UpToDate />
-          <Footer /></>
-      }
+
+      <CartProvider>
+
+      <HideComponent><Nav /> </HideComponent>
+        <body className="min-h-full flex flex-col">{children}</body>
+        
+
+
+        <HideComponent><UpToDate /></HideComponent>
+        <HideComponent><Footer/></HideComponent>
+      </CartProvider>
     </html>
   );
 }

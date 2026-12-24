@@ -3,8 +3,10 @@ import React, { useEffect, useState } from "react";
 import Filter from "./Filter";
 import ProductList from "./ProductList";
 
-const ProductClients = () => {
+const ProductClients = ({data}) => {
   const [isOpen, setIsOpen] = useState(false);
+  
+
 
    useEffect(() => {
     if (isOpen) {
@@ -33,7 +35,7 @@ const ProductClients = () => {
         ></div>
        }
         <div className="w-full lg:w-3/4">
-          <ProductList />
+          <ProductList data={data} />
         </div>
 
         <button
